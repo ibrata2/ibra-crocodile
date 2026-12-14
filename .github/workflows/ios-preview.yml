@@ -1,0 +1,54 @@
+name: Build iOS preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ios:
+    runs-on: macos-15
+    env:
+      GODOT_VERSION: 4.7.2
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export Xcode project
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_macos.universal.zip" -o /tmp/godot.zip
+          curl -fL --retry 3 "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o /tmp/templates.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          templates="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates" build/ios
+          unzip -jp /tmp/templates.zip templates/ios.zip > "$templates/ios.zip"
+          godot=/tmp/godot/Godot.app/Contents/MacOS/Godot
+          # Placeholder is only used to generate the unsigned Xcode project.
+          cat >> export_presets.cfg <<'EOF'
+          application/app_store_team_id="0000000000"
+          application/export_project_only=true
+          EOF
+          "$godot" --headless --editor --import --quit
+          "$godot" --headless --export-release iOS build/ios/IBRACrocodile.zip
+          test -d build/ios/IBRACrocodile.xcodeproj
+          (cd build/ios && zip -qr ../IBRA-Crocodile-iOS-Xcode.zip .)
+      - name: Publish Xcode project
+        run: |
+          set -euo pipefail
+          if ! gh release view v0.1.0; then
+            gh release create v0.1.0 --target "$GITHUB_SHA" --prerelease --title "IBRA Crocodile v0.1.0" --notes "Playable overhead preview. iOS files require your Apple signing before installation."
+          fi
+          gh release upload v0.1.0 build/IBRA-Crocodile-iOS-Xcode.zip --clobber
+      - name: Build and publish unsigned IPA
+        run: |
+          set -euo pipefail
+          xcodebuild -project build/ios/IBRACrocodile.xcodeproj -scheme IBRACrocodile -configuration Release -sdk iphoneos -derivedDataPath "$PWD/build/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build
+          app="$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$app"
+          mkdir -p build/ipa/Payload
+          ditto "$app" "build/ipa/Payload/IBRACrocodile.app"
+          (cd build/ipa && zip -qr ../IBRA-Crocodile-iOS-unsigned.ipa Payload)
+          unzip -tq build/IBRA-Crocodile-iOS-unsigned.ipa
+          gh release upload v0.1.0 build/IBRA-Crocodile-iOS-unsigned.ipa --clobber
