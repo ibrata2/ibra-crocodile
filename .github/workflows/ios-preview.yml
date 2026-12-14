@@ -26,12 +26,14 @@ jobs:
           unzip -jp /tmp/templates.zip templates/ios.zip > "$templates/ios.zip"
           godot=/tmp/godot/Godot.app/Contents/MacOS/Godot
           # Placeholder is only used to generate the unsigned Xcode project.
-          cat >> export_presets.cfg <<'EOF'
+          cat >> export_presets.cfg <<EOF
           application/app_store_team_id="0000000000"
           application/export_project_only=true
+          custom_template/release="$templates/ios.zip"
           EOF
           "$godot" --headless --editor --import --quit
           "$godot" --headless --export-release iOS build/ios/IBRACrocodile.zip
+          find build/ios -maxdepth 2 -name "*.xcodeproj" -print
           test -d build/ios/IBRACrocodile.xcodeproj
           (cd build/ios && zip -qr ../IBRA-Crocodile-iOS-Xcode.zip .)
       - name: Publish Xcode project
