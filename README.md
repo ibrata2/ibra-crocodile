@@ -1,5 +1,13 @@
 # IBRA Crocodile
 
+## تنزيل الإصدار التجريبي v0.1.0
+
+- [ويندوز x64 — EXE](https://github.com/ibrata2/ibra-crocodile/releases/download/v0.1.0/IBRA-Crocodile.exe)
+- [أندرويد ARM64 — APK تجريبي](https://github.com/ibrata2/ibra-crocodile/releases/download/v0.1.0/IBRA-Crocodile.apk)
+- [آيفون — مشروع Xcode للتوقيع والبناء](https://github.com/ibrata2/ibra-crocodile/releases/download/v0.1.0/IBRA-Crocodile-iOS-Xcode.zip)
+
+## اللعبة
+
 نموذج لعب بمنظور علوي مباشر. تبدأ في الأهوار بوزن 18 كغم. كلما تأكل يزيد وزن التمساح ويكبر. تُفتح السيارات عند 65 كغم والشاحنات عند 160 كغم.
 
 | المنصة | التحكم |
