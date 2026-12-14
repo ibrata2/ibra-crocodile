@@ -22,7 +22,15 @@ jobs:
           unzip -q /tmp/godot.zip -d /tmp/godot
           unzip -jp /tmp/templates.zip templates/ios.zip > /tmp/ios-template.zip
           mkdir -p build/ios
-          convert crocodile.webp -background '#192a22' -alpha remove -alpha off -gravity center -extent 520x520 app-icon.png
+          python3 -m venv /tmp/ibra-icon-venv
+          /tmp/ibra-icon-venv/bin/pip install --disable-pip-version-check Pillow==11.3.0
+          /tmp/ibra-icon-venv/bin/python - <<'PY'
+          from PIL import Image
+          source = Image.open("crocodile.webp").convert("RGBA")
+          icon = Image.new("RGB", (520, 520), "#192a22")
+          icon.paste(source, ((520 - source.width) // 2, (520 - source.height) // 2), source)
+          icon.save("app-icon.png")
+          PY
           sed -i '/^config\/name=/a config/icon="res://app-icon.png"' project.godot
           cat >> export_presets.cfg <<'EOF'
           application/app_store_team_id="0000000000"
