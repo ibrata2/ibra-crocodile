@@ -29,9 +29,14 @@ jobs:
           cat >> export_presets.cfg <<EOF
           application/app_store_team_id="0000000000"
           application/export_project_only=true
+          icons/icon_1024x1024="res://app-icon.png"
           custom_template/release="$templates/ios.zip"
           EOF
-          echo 'textures/vram_compression/import_etc2_astc=true' >> project.godot
+          sips -s format png crocodile.webp --out /tmp/ibra-icon.png
+          sips -p 520 520 --padColor 192a22 /tmp/ibra-icon.png --out app-icon.png
+          sed -i '' '/^config\/name=/a\
+          config/icon="res://app-icon.png"
+          ' project.godot
           "$godot" --headless --editor --import --quit
           "$godot" --headless --export-release iOS build/ios/IBRACrocodile.zip
           find build/ios -maxdepth 2 -name "*.xcodeproj" -print
