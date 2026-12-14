@@ -1,0 +1,38 @@
+name: Publish iOS Xcode project
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-xcode.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export and publish Xcode project
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+          curl -fL --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          curl -fL --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o /tmp/templates.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          unzip -jp /tmp/templates.zip templates/ios.zip > /tmp/ios-template.zip
+          mkdir -p build/ios
+          convert crocodile.webp -background '#192a22' -alpha remove -alpha off -gravity center -extent 520x520 app-icon.png
+          sed -i '/^config\/name=/a config/icon="res://app-icon.png"' project.godot
+          cat >> export_presets.cfg <<'EOF'
+          application/app_store_team_id="0000000000"
+          application/export_project_only=true
+          icons/icon_1024x1024="res://app-icon.png"
+          custom_template/release="/tmp/ios-template.zip"
+          EOF
+          godot=/tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+          "$godot" --headless --editor --import --quit
+          "$godot" --headless --export-release iOS build/ios/IBRACrocodile.zip
+          test -f build/ios/IBRACrocodile.xcodeproj/project.pbxproj
+          (cd build/ios && zip -qry ../IBRA-Crocodile-iOS-Xcode.zip .)
+          gh release upload v0.1.0 build/IBRA-Crocodile-iOS-Xcode.zip --clobber
