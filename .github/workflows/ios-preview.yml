@@ -31,6 +31,7 @@ jobs:
           application/export_project_only=true
           custom_template/release="$templates/ios.zip"
           EOF
+          echo 'textures/vram_compression/import_etc2_astc=true' >> project.godot
           "$godot" --headless --editor --import --quit
           "$godot" --headless --export-release iOS build/ios/IBRACrocodile.zip
           find build/ios -maxdepth 2 -name "*.xcodeproj" -print
