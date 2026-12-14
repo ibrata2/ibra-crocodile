@@ -6,9 +6,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: ibra-crocodile-ipa
+  cancel-in-progress: true
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       GODOT_VERSION: 4.7.2
       GH_TOKEN: ${{ github.token }}
