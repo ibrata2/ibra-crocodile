@@ -42,12 +42,14 @@ jobs:
             gh release create v0.1.0 --target "$GITHUB_SHA" --prerelease --title "IBRA Crocodile v0.1.0" --notes "Playable overhead preview. Windows x64 EXE and Android ARM64 test APK. The iOS export requires signing before device installation."
           fi
           gh release upload v0.1.0 build/IBRA-Crocodile.exe --clobber
+      - name: Install Android command-line tools
+        uses: android-actions/setup-android@v3
       - name: Build and publish Android APK
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           sdkmanager --install "build-tools;35.0.0" "platforms;android-35" "platform-tools"
-          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          test -f "$HOME/.android/debug.keystore" || keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
